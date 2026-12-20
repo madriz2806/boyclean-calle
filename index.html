@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BoyClean Calle</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1b2538;
+      --border: #2c3b55;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #15803d;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --info: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: 74px;
+      padding-bottom: 88px;
+      min-height: 100vh;
+    }
+
+    /* Encabezado fijo superior */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(11, 16, 28, 0.96);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand strong {
+      font-size: 1.05rem;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .rate-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--accent);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .rate-box label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rate-box input {
+      width: 78px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: right;
+      outline: none;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0 0 10px 0;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .kpi .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi .val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .kpi .sub {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 18px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .progress-bar.warn {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+    }
+
+    .progress-bar.danger {
+      background: linear-gradient(90deg, #b91c1c, #ef4444);
+    }
+
+    .envelope {
+      background: var(--surface-2);
+      border-left: 5px solid var(--info);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+
+    .envelope.s1 { border-left-color: #38bdf8; }
+    .envelope.s2 { border-left-color: #f59e0b; }
+    .envelope.s3 { border-left-color: #ef4444; }
+    .envelope.s4 { border-left-color: #22c55e; }
+
+    .envelope-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .envelope-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #ffffff;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+      border-color: #4ade80;
+    }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #ffffff;
+    }
+
+    .btn-warn {
+      background: #b45309;
+      border-color: #f59e0b;
+    }
+
+    .btn-danger {
+      background: #991b1b;
+      border-color: #ef4444;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .qty-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .qty-btn {
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .qty-btn.active {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #070b14;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .item-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 9px;
+    }
+
+    .item-row.low-stock {
+      border: 2px solid var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .badge-low {
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .big-total {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 2px solid var(--accent);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      z-index: 300;
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    /* Barra inferior fija */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: #090d16;
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 70px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+    }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>BOYCLEAN CALLE</strong>
+      <span>@boycleancaracas</span>
+    </div>
+    <div class="rate-box">
+      <label for="rateInput">TASA Bs/USD</label>
+      <input type="number" id="rateInput" step="0.01" min="1" value="52.00" />
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PESTAÑA 1: INICIO -->
+    <section id="tab-inicio" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>Meta Diaria (40 L / $40.00)</span>
+          <span id="metaPctText">0%</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">VENDIDO HOY (USD)</div>
+            <div class="val" id="hoyUsd">$0.00</div>
+            <div class="sub" id="hoyBs">Bs. 0.00</div>
+          </div>
+          <div class="kpi">
+            <div class="label">LITROS VENDIDOS</div>
+            <div class="val" id="hoyLitros">0.0 L</div>
+            <div class="sub" id="metaLitrosSub">Meta: 40.0 L</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="metaBar"></div>
+        </div>
+        <button class="btn btn-primary" id="btnQuickSell">+ REGISTRAR VENTA RÁPIDA</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Reparto Obligatorio en 4 Sobres</div>
+
+        <div class="envelope s1">
+          <div class="envelope-head">
+            <span>Sobre 1: Reposición Químicos</span>
+            <span id="s1Usd">$0.00</span>
+          </div>
+          <div class="envelope-sub" id="s1Bs">Bs. 0.00 — Intocable (costo químico exacto por litro vendido)</div>
+        </div>
+
+        <div class="envelope s2">
+          <div class="envelope-head">
+            <span>Sobre 2: Sustento Familiar</span>
+            <span id="s2Usd">$0.00</span>
+          </div>
+          <div class="envelope-sub" id="s2Bs">Bs. 0.00 — Tope $13.50/día ($81/sem) menos gastos de calle hoy</div>
+        </div>
+
+        <div class="envelope s3">
+          <div class="envelope-head">
+            <span>Sobre 3: Pago de Deudas (Bola de Nieve)</span>
+            <span id="s3Usd">$0.00</span>
+          </div>
+          <div class="envelope-sub" id="s3Bs">Bs. 0.00 — Excedente libre tras Sobre 1 y Sobre 2</div>
+        </div>
+
+        <div class="envelope s4">
+          <div class="envelope-head">
+            <span>Sobre 4: Fondo Transporte / Crecimiento</span>
+            <span id="s4Usd">$0.00</span>
+          </div>
+          <div class="envelope-sub" id="s4Bs">Bs. 0.00 — Acumulado histórico para vehículo</div>
+          <div class="row-2" style="margin-top:8px;">
+            <input type="number" id="fondoAddInput" step="0.01" min="0.01" placeholder="Monto USD" style="min-height:40px;border-radius:8px;border:1px solid var(--border);background:#070b14;color:#fff;padding:0 10px;" />
+            <button class="btn btn-sm btn-primary" id="btnAddFondo">+ Guardar en Fondo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Gastos de Calle Hoy</div>
+        <form id="expenseForm" class="stack">
+          <div class="row-2">
+            <div class="field" style="margin:0;">
+              <label for="expAmount">Monto (USD)</label>
+              <input type="number" id="expAmount" step="0.01" min="0.01" placeholder="3.00" required />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="expConcept">Concepto</label>
+              <input type="text" id="expConcept" placeholder="Almuerzo, pasaje..." required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-warn">Registrar Gasto (Desc. Sobre 2)</button>
+        </form>
+        <div id="expenseList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card stack">
+        <div class="card-title">Cierre y Respaldo</div>
+        <button class="btn btn-whatsapp" id="btnWhatsApp">Enviar Cierre por WhatsApp</button>
+        <button class="btn btn-danger" id="btnCloseDay">Cerrar Día e Iniciar Mañana</button>
+        <div class="row-2">
+          <button class="btn" id="btnExportJson">Exportar Respaldo JSON</button>
+          <button class="btn" id="btnImportJson">Importar Respaldo JSON</button>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+        <div id="historySummary" class="muted"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: VENDER -->
+    <section id="tab-vender" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Punto de Venta Rápido</div>
+        <form id="saleForm">
+          <div class="field">
+            <label for="saleProduct">Producto</label>
+            <select id="saleProduct"></select>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="salePrice">Precio Sugerido (USD/L)</label>
+              <input type="number" id="salePrice" step="0.01" min="0.01" required />
+            </div>
+            <div class="field">
+              <label for="saleQty">Cantidad (Litros)</label>
+              <input type="number" id="saleQty" step="0.1" min="0.1" value="1" required />
+            </div>
+          </div>
+
+          <div class="qty-grid">
+            <button type="button" class="qty-btn" data-qty="1">1 L</button>
+            <button type="button" class="qty-btn" data-qty="2">2 L</button>
+            <button type="button" class="qty-btn" data-qty="5">5 L</button>
+            <button type="button" class="qty-btn" data-qty="10">10 L</button>
+          </div>
+
+          <div class="field">
+            <label for="saleMethod">Método de Pago</label>
+            <select id="saleMethod">
+              <option value="Efectivo USD">Efectivo USD</option>
+              <option value="Pago Móvil Bs">Pago Móvil Bs</option>
+              <option value="Efectivo Bs">Efectivo Bs</option>
+              <option value="Fiado / Crédito">Fiado / Crédito</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="saleClient">Cliente (opcional; obligatorio si es Fiado / Crédito)</label>
+            <input type="text" id="saleClient" placeholder="Nombre del cliente" />
+          </div>
+
+          <div class="kpi" style="margin-bottom:12px;">
+            <div class="label">TOTAL A COBRAR</div>
+            <div class="val" id="salePreviewUsd">$0.00</div>
+            <div class="sub" id="salePreviewBs">Bs. 0.00</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Confirmar Venta</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ventas Realizadas Hoy</div>
+        <div id="salesTodayList"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: STOCK -->
+    <section id="tab-stock" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Registrar Lote Fabricado</div>
+        <form id="batchForm" class="stack">
+          <div class="field" style="margin:0;">
+            <label for="batchProduct">Producto</label>
+            <select id="batchProduct"></select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="batchLiters">Litros Producidos (ej. 100 o 200)</label>
+            <input type="number" id="batchLiters" step="0.5" min="0.5" placeholder="100" required />
+          </div>
+          <div class="muted" id="batchCostPreview">Costo químico estimado: $0.00 USD</div>
+          <button type="submit" class="btn btn-primary">Sumar Lote al Inventario</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Inventario Precargado (Alerta &lt; 15 L)</div>
+        <div id="stockList"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: DEUDAS -->
+    <section id="tab-deudas" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Bola de Nieve — Saldo Pendiente</div>
+        <div class="big-total" id="debtsTotalUsd">$1,510.00</div>
+        <div class="sub" id="debtsTotalBs" style="color:var(--accent);font-weight:700;margin-bottom:10px;">Bs. 0.00</div>
+        <div id="debtsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Registrar Abono</div>
+        <form id="debtPaymentForm" class="stack">
+          <div class="field" style="margin:0;">
+            <label for="debtCreditorSelect">Acreedor</label>
+            <select id="debtCreditorSelect"></select>
+          </div>
+          <div class="row-2">
+            <div class="field" style="margin:0;">
+              <label for="debtAmount">Monto Abono (USD)</label>
+              <input type="number" id="debtAmount" step="0.01" min="0.01" required />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="debtNote">Nota (opcional)</label>
+              <input type="text" id="debtNote" placeholder="Pago parcial..." />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Registrar Abono</button>
+        </form>
+        <div id="debtHistoryList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Agregar Nuevo Acreedor</div>
+        <form id="newCreditorForm" class="row-2">
+          <input type="text" id="newCreditorName" placeholder="Nombre" required style="min-height:44px;border-radius:10px;border:1.5px solid var(--border);background:#070b14;color:#fff;padding:0 10px;" />
+          <input type="number" id="newCreditorAmount" step="0.01" min="1" placeholder="Monto USD" required style="min-height:44px;border-radius:10px;border:1.5px solid var(--border);background:#070b14;color:#fff;padding:0 10px;" />
+          <button type="submit" class="btn" style="grid-column:span 2;">+ Agregar Acreedor</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Clientes Fiados (Cuentas por Cobrar)</div>
+        <div id="fiadosList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="inicio">
+      <span class="nav-icon">🏠</span>
+      <span>INICIO</span>
+    </button>
+    <button class="nav-btn" data-tab="vender">
+      <span class="nav-icon">💵</span>
+      <span>VENDER</span>
+    </button>
+    <button class="nav-btn" data-tab="stock">
+      <span class="nav-icon">🧪</span>
+      <span>STOCK</span>
+    </button>
+    <button class="nav-btn" data-tab="deudas">
+      <span class="nav-icon">📉</span>
+      <span>DEUDAS</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "BOYCLEAN_CALLE_STATE_V1";
+
+    const DEFAULT_STATE = {
+      rate: 52.00,
+      fondoTransporte: 0,
+      salesToday: [],
+      expensesToday: [],
+      historyDays: [],
+      products: [
+        { id: "cloro", name: "Cloro", stock: 100, chemCost: 0.169, price: 1.00 },
+        { id: "desinfectante", name: "Desinfectante", stock: 40, chemCost: 0.256, price: 1.20 },
+        { id: "desengrasante", name: "Desengrasante", stock: 70, chemCost: 0.353, price: 1.50 },
+        { id: "detergente", name: "Detergente", stock: 23, chemCost: 0.440, price: 1.30 },
+        { id: "lavaplatos", name: "Lavaplatos", stock: 0, chemCost: 0.407, price: 1.30 },
+        { id: "suavizante", name: "Suavizante", stock: 0, chemCost: 0.658, price: 1.50 },
+        { id: "cera", name: "Cera Autobrillante", stock: 0, chemCost: 0.592, price: 1.50 }
+      ],
+      debts: [
+        { id: "capchea", name: "Capchea", initial: 60.00, balance: 60.00 },
+        { id: "rosa", name: "Rosa", initial: 150.00, balance: 150.00 },
+        { id: "marlene", name: "Marlene", initial: 300.00, balance: 300.00 },
+        { id: "condominio", name: "Condominio", initial: 1000.00, balance: 1000.00 }
+      ],
+      debtPayments: [],
+      fiados: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : structuredClone(DEFAULT_STATE.products),
+          debts: Array.isArray(parsed.debts) && parsed.debts.length ? parsed.debts : structuredClone(DEFAULT_STATE.debts)
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmtUsd(n) {
+      return "$" + Number(n || 0).toFixed(2);
+    }
+
+    function fmtBs(usd) {
+      return "Bs. " + (Number(usd || 0) * Number(state.rate || 52)).toLocaleString("es-VE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      document.querySelector('.nav-btn[data-tab="' + tabName + '"]').classList.add("active");
+      renderAll();
+    }
+
+    function computeEnvelopes() {
+      const totalSoldUsd = state.salesToday.reduce((acc, s) => acc + s.totalUsd, 0);
+      const totalLiters = state.salesToday.reduce((acc, s) => acc + s.liters, 0);
+      const sobre1 = state.salesToday.reduce((acc, s) => acc + (s.liters * s.chemCost), 0);
+      const freeProfit = Math.max(0, totalSoldUsd - sobre1);
+      const expensesUsd = state.expensesToday.reduce((acc, e) => acc + e.amount, 0);
+      const sobre2Base = Math.min(13.50, freeProfit);
+      const sobre2 = Math.max(0, sobre2Base - expensesUsd);
+      const sobre3 = Math.max(0, freeProfit - 13.50);
+      const sobre4 = Number(state.fondoTransporte || 0);
+      return { totalSoldUsd, totalLiters, sobre1, sobre2, sobre3, sobre4, expensesUsd };
+    }
+
+    function renderAll() {
+      document.getElementById("rateInput").value = state.rate;
+      const env = computeEnvelopes();
+
+      // Inicio KPIs
+      document.getElementById("hoyUsd").textContent = fmtUsd(env.totalSoldUsd);
+      document.getElementById("hoyBs").textContent = fmtBs(env.totalSoldUsd);
+      document.getElementById("hoyLitros").textContent = env.totalLiters.toFixed(1) + " L";
+      const pct = Math.min(100, Math.round((env.totalLiters / 40) * 100));
+      document.getElementById("metaPctText").textContent = pct + "%";
+      const metaBar = document.getElementById("metaBar");
+      metaBar.style.width = pct + "%";
+      metaBar.className = "progress-bar" + (pct < 40 ? " danger" : pct < 80 ? " warn" : "");
+
+      // 4 Sobres
+      document.getElementById("s1Usd").textContent = fmtUsd(env.sobre1);
+      document.getElementById("s1Bs").textContent = fmtBs(env.sobre1) + " — Intocable (costo químico exacto)";
+      document.getElementById("s2Usd").textContent = fmtUsd(env.sobre2);
+      document.getElementById("s2Bs").textContent = fmtBs(env.sobre2) + " — Tope $13.50/día (Gastos hoy: " + fmtUsd(env.expensesUsd) + ")";
+      document.getElementById("s3Usd").textContent = fmtUsd(env.sobre3);
+      document.getElementById("s3Bs").textContent = fmtBs(env.sobre3) + " — Excedente libre tras Sobre 1 y 2";
+      document.getElementById("s4Usd").textContent = fmtUsd(env.sobre4);
+      document.getElementById("s4Bs").textContent = fmtBs(env.sobre4) + " — Acumulado histórico para transporte";
+
+      // Gastos hoy
+      const expEl = document.getElementById("expenseList");
+      if (!state.expensesToday.length) {
+        expEl.innerHTML = '<div class="muted">Sin gastos registrados hoy.</div>';
+      } else {
+        expEl.innerHTML = state.expensesToday.map((e, i) => `
+          <div class="item-row" style="display:flex;justify-content:space-between;align-items:center;">
+            <div><strong>${escapeHtml(e.concept)}</strong><div class="muted">${fmtUsd(e.amount)} (${fmtBs(e.amount)})</div></div>
+            <button class="btn btn-sm btn-danger" onclick="deleteExpense(${i})">Quitar</button>
+          </div>
+        `).join("");
+      }
+
+      // Historial cierres
+      document.getElementById("historySummary").textContent =
+        "Días cerrados guardados: " + state.historyDays.length;
+
+      // Selectores de productos
+      const saleSel = document.getElementById("saleProduct");
+      const batchSel = document.getElementById("batchProduct");
+      const prevSaleId = saleSel.value;
+      const prevBatchId = batchSel.value;
+      const opts = state.products.map(p => `<option value="${p.id}">${p.name} (${p.stock.toFixed(1)} L)</option>`).join("");
+      saleSel.innerHTML = opts;
+      batchSel.innerHTML = opts;
+      if (prevSaleId) saleSel.value = prevSaleId;
+      if (prevBatchId) batchSel.value = prevBatchId;
+      syncSalePrice();
+      updateBatchCostPreview();
+
+      // Ventas hoy
+      const salesEl = document.getElementById("salesTodayList");
+      if (!state.salesToday.length) {
+        salesEl.innerHTML = '<div class="muted">Aún no hay ventas hoy.</div>';
+      } else {
+        salesEl.innerHTML = state.salesToday.slice().reverse().map(s => `
+          <div class="item-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <strong>${escapeHtml(s.productName)} — ${s.liters} L</strong>
+              <div class="muted">${fmtUsd(s.totalUsd)} (${fmtBs(s.totalUsd)}) · ${escapeHtml(s.method)}${s.client ? " · " + escapeHtml(s.client) : ""}</div>
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="voidSale('${s.id}')">Anular</button>
+          </div>
+        `).join("");
+      }
+
+      // Stock
+      const stockEl = document.getElementById("stockList");
+      stockEl.innerHTML = state.products.map(p => {
+        const isLow = p.stock < 15;
+        return `
+          <div class="item-row ${isLow ? "low-stock" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${escapeHtml(p.name)}</strong>
+              ${isLow ? '<span class="badge-low">STOCK BAJO</span>' : '<span class="muted">OK</span>'}
+            </div>
+            <div style="font-size:1.15rem;font-weight:900;margin-top:4px;">${p.stock.toFixed(1)} L</div>
+            <div class="muted">Costo químico: ${fmtUsd(p.chemCost)}/L · Venta calle: ${fmtUsd(p.price)}/L (${fmtBs(p.price)})</div>
+          </div>
+        `;
+      }).join("");
+
+      // Deudas
+      const totalDebt = state.debts.reduce((acc, d) => acc + Math.max(0, d.balance), 0);
+      document.getElementById("debtsTotalUsd").textContent = fmtUsd(totalDebt);
+      document.getElementById("debtsTotalBs").textContent = fmtBs(totalDebt);
+
+      const debtsEl = document.getElementById("debtsList");
+      debtsEl.innerHTML = state.debts.map((d, idx) => {
+        const paid = Math.max(0, d.initial - d.balance);
+        const pPct = d.initial > 0 ? Math.min(100, Math.round((paid / d.initial) * 100)) : 100;
+        return `
+          <div class="item-row">
+            <div style="display:flex;justify-content:space-between;font-weight:800;">
+              <span>${idx + 1}. ${escapeHtml(d.name)}</span>
+              <span>${fmtUsd(d.balance)}</span>
+            </div>
+            <div class="progress-wrap" style="height:12px;">
+              <div class="progress-bar" style="width:${pPct}%;"></div>
+            </div>
+            <div class="muted">Pagado: ${fmtUsd(paid)} / Inicial: ${fmtUsd(d.initial)} (${pPct}%)</div>
+          </div>
+        `;
+      }).join("");
+
+      const credSel = document.getElementById("debtCreditorSelect");
+      const prevCred = credSel.value;
+      credSel.innerHTML = state.debts.map(d => `<option value="${d.id}">${escapeHtml(d.name)} (${fmtUsd(d.balance)})</option>`).join("");
+      if (prevCred) credSel.value = prevCred;
+
+      const payHistEl = document.getElementById("debtHistoryList");
+      if (!state.debtPayments.length) {
+        payHistEl.innerHTML = '<div class="muted">Sin abonos registrados.</div>';
+      } else {
+        payHistEl.innerHTML = state.debtPayments.slice(-8).reverse().map(p => `
+          <div class="item-row">
+            <strong>${escapeHtml(p.creditorName)} — ${fmtUsd(p.amount)}</strong>
+            <div class="muted">${p.date}${p.note ? " · " + escapeHtml(p.note) : ""}</div>
+          </div>
+        `).join("");
+      }
+
+      // Fiados
+      const fiadosEl = document.getElementById("fiadosList");
+      const pendingFiados = state.fiados.filter(f => !f.paid);
+      if (!pendingFiados.length) {
+        fiadosEl.innerHTML = '<div class="muted">No hay clientes fiados pendientes.</div>';
+      } else {
+        fiadosEl.innerHTML = pendingFiados.map(f => `
+          <div class="item-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <strong>${escapeHtml(f.client)}</strong>
+              <div class="muted">${escapeHtml(f.productName)} (${f.liters} L) — ${fmtUsd(f.amount)} (${fmtBs(f.amount)})</div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="markFiadoPaid('${f.id}')">Marcar Pagado</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function syncSalePrice() {
+      const id = document.getElementById("saleProduct").value;
+      const p = state.products.find(x => x.id === id);
+      if (p) {
+        document.getElementById("salePrice").value = Number(p.price).toFixed(2);
+      }
+      updateSalePreview();
+    }
+
+    function updateSalePreview() {
+      const price = parseFloat(document.getElementById("salePrice").value) || 0;
+      const qty = parseFloat(document.getElementById("saleQty").value) || 0;
+      const total = price * qty;
+      document.getElementById("salePreviewUsd").textContent = fmtUsd(total);
+      document.getElementById("salePreviewBs").textContent = fmtBs(total);
+    }
+
+    function updateBatchCostPreview() {
+      const id = document.getElementById("batchProduct").value;
+      const liters = parseFloat(document.getElementById("batchLiters").value) || 0;
+      const p = state.products.find(x => x.id === id);
+      const cost = p ? liters * p.chemCost : 0;
+      document.getElementById("batchCostPreview").textContent =
+        "Costo químico estimado: " + fmtUsd(cost) + " (" + fmtBs(cost) + ")";
+    }
+
+    function deleteExpense(idx) {
+      state.expensesToday.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast("Gasto eliminado.");
+    }
+
+    function voidSale(saleId) {
+      const idx = state.salesToday.findIndex(s => s.id === saleId);
+      if (idx === -1) return;
+      const sale = state.salesToday[idx];
+      const prod = state.products.find(p => p.id === sale.productId);
+      if (prod) prod.stock = Number((prod.stock + sale.liters).toFixed(3));
+      state.fiados = state.fiados.filter(f => f.saleId !== saleId);
+      state.salesToday.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast("Venta anulada y stock restaurado.");
+    }
+
+    function markFiadoPaid(fiadoId) {
+      const f = state.fiados.find(x => x.id === fiadoId);
+      if (!f) return;
+      f.paid = true;
+      f.paidAt = new Date().toLocaleDateString("es-VE");
+      saveState();
+      renderAll();
+      showToast("Fiado marcado como pagado.");
+    }
+
+    // Eventos
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btnQuickSell").addEventListener("click", () => switchTab("vender"));
+
+    document.getElementById("rateInput").addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      if (val > 0) {
+        state.rate = val;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("btnAddFondo").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("fondoAddInput").value);
+      if (!val || val <= 0) return showToast("Ingresa un monto válido.");
+      state.fondoTransporte = Number((state.fondoTransporte + val).toFixed(2));
+      document.getElementById("fondoAddInput").value = "";
+      saveState();
+      renderAll();
+      showToast("Sumado al Fondo Transporte.");
+    });
+
+    document.getElementById("expenseForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("expAmount").value);
+      const concept = document.getElementById("expConcept").value.trim();
+      if (!amount || amount <= 0 || !concept) return;
+      state.expensesToday.push({ amount, concept, time: new Date().toLocaleTimeString("es-VE") });
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast("Gasto registrado.");
+    });
+
+    document.getElementById("saleProduct").addEventListener("change", syncSalePrice);
+    document.getElementById("salePrice").addEventListener("input", updateSalePreview);
+    document.getElementById("saleQty").addEventListener("input", () => {
+      document.querySelectorAll(".qty-btn").forEach(b => b.classList.remove("active"));
+      updateSalePreview();
+    });
+
+    document.querySelectorAll(".qty-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".qty-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("saleQty").value = btn.dataset.qty;
+        updateSalePreview();
+      });
+    });
+
+    document.getElementById("saleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const prodId = document.getElementById("saleProduct").value;
+      const prod = state.products.find(p => p.id === prodId);
+      const price = parseFloat(document.getElementById("salePrice").value);
+      const liters = parseFloat(document.getElementById("saleQty").value);
+      const method = document.getElementById("saleMethod").value;
+      const client = document.getElementById("saleClient").value.trim();
+
+      if (!prod || !price || price <= 0 || !liters || liters <= 0) return;
+      if (method === "Fiado / Crédito" && !client) {
+        return showToast("Indica el nombre del cliente para Fiado / Crédito.");
+      }
+
+      const totalUsd = Number((price * liters).toFixed(2));
+      const saleId = "S_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+
+      prod.stock = Number((prod.stock - liters).toFixed(3));
+      state.salesToday.push({
+        id: saleId,
+        productId: prod.id,
+        productName: prod.name,
+        liters,
+        price,
+        chemCost: prod.chemCost,
+        totalUsd,
+        method,
+        client,
+        time: new Date().toLocaleTimeString("es-VE")
+      });
+
+      if (method === "Fiado / Crédito") {
+        state.fiados.push({
+          id: "F_" + Date.now(),
+          saleId,
+          client,
+          productName: prod.name,
+          liters,
+          amount: totalUsd,
+          paid: false,
+          date: new Date().toLocaleDateString("es-VE")
+        });
+      }
+
+      document.getElementById("saleClient").value = "";
+      saveState();
+      renderAll();
+      showToast("Venta confirmada: " + liters + " L de " + prod.name);
+    });
+
+    document.getElementById("batchProduct").addEventListener("change", updateBatchCostPreview);
+    document.getElementById("batchLiters").addEventListener("input", updateBatchCostPreview);
+
+    document.getElementById("batchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("batchProduct").value;
+      const liters = parseFloat(document.getElementById("batchLiters").value);
+      const prod = state.products.find(p => p.id === id);
+      if (!prod || !liters || liters <= 0) return;
+      prod.stock = Number((prod.stock + liters).toFixed(3));
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast("Lote sumado: +" + liters + " L de " + prod.name);
+    });
+
+    document.getElementById("debtPaymentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("debtCreditorSelect").value;
+      const amount = parseFloat(document.getElementById("debtAmount").value);
+      const note = document.getElementById("debtNote").value.trim();
+      const cred = state.debts.find(d => d.id === id);
+      if (!cred || !amount || amount <= 0) return;
+      cred.balance = Math.max(0, Number((cred.balance - amount).toFixed(2)));
+      state.debtPayments.push({
+        creditorId: cred.id,
+        creditorName: cred.name,
+        amount,
+        note,
+        date: new Date().toLocaleDateString("es-VE")
+      });
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast("Abono registrado a " + cred.name);
+    });
+
+    document.getElementById("newCreditorForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("newCreditorName").value.trim();
+      const amount = parseFloat(document.getElementById("newCreditorAmount").value);
+      if (!name || !amount || amount <= 0) return;
+      state.debts.push({
+        id: "cred_" + Date.now(),
+        name,
+        initial: amount,
+        balance: amount
+      });
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast("Acreedor agregado.");
+    });
+
+    document.getElementById("btnWhatsApp").addEventListener("click", () => {
+      const env = computeEnvelopes();
+      const fecha = new Date().toLocaleDateString("es-VE");
+      const msg = [
+        "*CIERRE BOYCLEAN CALLE - " + fecha + "*",
+        "Litros vendidos: " + env.totalLiters.toFixed(1) + " L",
+        "Total cobrado: " + fmtUsd(env.totalSoldUsd) + " (" + fmtBs(env.totalSoldUsd) + ")",
+        "--- 4 SOBRES ---",
+        "1. Químicos: " + fmtUsd(env.sobre1) + " (" + fmtBs(env.sobre1) + ")",
+        "2. Sustento Familiar: " + fmtUsd(env.sobre2) + " (" + fmtBs(env.sobre2) + ")",
+        "3. Deudas (Bola de Nieve): " + fmtUsd(env.sobre3) + " (" + fmtBs(env.sobre3) + ")",
+        "4. Fondo Transporte: " + fmtUsd(env.sobre4) + " (" + fmtBs(env.sobre4) + ")"
+      ].join("\n");
+      const url = "https://wa.me/?text=" + encodeURIComponent(msg);
+      window.open(url, "_blank");
+    });
+
+    document.getElementById("btnCloseDay").addEventListener("click", () => {
+      if (!confirm("¿Cerrar el día actual y reiniciar contadores diarios a $0?")) return;
+      const env = computeEnvelopes();
+      state.historyDays.push({
+        date: new Date().toLocaleString("es-VE"),
+        liters: env.totalLiters,
+        totalUsd: env.totalSoldUsd,
+        sobre1: env.sobre1,
+        sobre2: env.sobre2,
+        sobre3: env.sobre3,
+        expensesUsd: env.expensesUsd,
+        salesCount: state.salesToday.length
+      });
+      state.salesToday = [];
+      state.expensesToday = [];
+      saveState();
+      renderAll();
+      showToast("Día cerrado. Inventario, deudas y Fondo intactos.");
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "boyclean_respaldo_" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Respaldo JSON exportado.");
+    });
+
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          state = { ...structuredClone(DEFAULT_STATE), ...imported };
+          saveState();
+          renderAll();
+          showToast("Respaldo importado con éxito.");
+        } catch (err) {
+          showToast("Archivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderAll();
+  </script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

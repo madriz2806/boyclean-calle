@@ -1,0 +1,16 @@
+{
+  "name": "BoyClean Calle",
+  "short_name": "BoyClean",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "./index.html",
+      "sizes": "192x192",
+      "type": "text/html"
+    }
+  ]
+}
